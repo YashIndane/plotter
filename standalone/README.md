@@ -3,6 +3,8 @@
 ## Generate G-CODE on Windows/Linux
 ```
 $ python image_to_gcode_modes.py <IMAGE-FILE-PATH> --mode outline --width 150 --height 150
+
+( Note - Check the script for more input parameters )
 ```
 
 ## Plotting
