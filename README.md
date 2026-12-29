@@ -5,7 +5,7 @@ $ python3 -m uvicorn app:app --host 0.0.0.0 --port 8000
 ```
 
 ## Prerequisites
-
+```
 1. Add gpio=4=ip,pd at the EOF in /boot/firmware/config.txt
 
 2. Run `iwconfig` — if `Power Management:on`, the Pi's WiFi radio may be sleeping between requests.
