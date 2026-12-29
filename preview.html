@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preview and plot</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><h1>Preview and plot</h1></header>
+<main>
+<div class="mat"><img id="img" alt="Preview of the pen paths on the bed"></div>
+<div>
+  <p id="summary"></p>
+  <p>Before moving: pen at the bottom-left origin, lifted a few mm.</p>
+  <a class="btn" href="/">Go back</a>
+  <button id="frame">Run frame</button>
+  <button id="plot" class="go">Plot</button>
+  <div>
+    <button id="soft" class="stop" hidden>Stop after this stroke</button>
+    <button id="hard" class="stop" hidden>Stop now</button>
+  </div>
+  <p id="state" role="status"></p>
+  <progress id="bar" max="1" value="0" hidden></progress>
+  <pre id="log"></pre>
+  <a id="dl">Download G-code</a>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id), job = location.pathname.split("/").pop();
+$("img").src = `/jobs/${job}/preview.png`;
+$("dl").href = `/jobs/${job}/drawing.gcode`;
+fetch(`/jobs/${job}/meta`).then(r => r.json()).then(m => $("summary").textContent = `${m.mode}: ${m.summary}`);
+
+async function post(url) {
+  try {
+    const r = await fetch(url, {method:"POST", headers:{"X-Plotter":"1"}});
+    if (!r.ok) alert((await r.json()).detail);
+  } catch { alert("Cannot reach the plotter. Use the power switch if it must stop."); }
+  poll();
+}
+$("frame").onclick = () => confirm("Is the pen at the origin and lifted? The carriage will move.") && post(`/jobs/${job}/frame`);
+$("plot").onclick = () => confirm("Is the pen at the origin, lifted, with paper taped down?") && post(`/jobs/${job}/plot`);
+$("soft").onclick = () => post("/stop");
+$("hard").onclick = () => confirm("Stop now? Position is lost; push the carriage home by hand.") && post("/stop?now=true");
+
+async function poll() {
+  try {
+    const s = await (await fetch("/status")).json();
+    const busy = s.state !== "idle", moving = busy && s.state !== "generating";
+    $("frame").disabled = $("plot").disabled = busy;
+    $("soft").hidden = s.state !== "plotting";
+    $("hard").hidden = !moving;
+    const p = s.progress;
+    $("bar").hidden = !p;
+    if (p) $("bar").value = p[0] / p[1];
+    $("state").textContent = (busy ? `Plotter is ${s.state}` : s.result ? `Last run ${s.result}` : "Ready")
+      + (p ? `, stroke ${p[0]} of ${p[1]}` : "") + (moving && s.job !== job ? " (a different drawing)" : "");
+    $("log").textContent = s.log.join("\n");
+  } catch { $("state").textContent = "Connection to the Pi lost."; }
+}
+poll(); setInterval(poll, 1500);
+</script></body></html>

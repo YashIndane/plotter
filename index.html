@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pen plotter</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><h1>Pen plotter</h1></header>
+<main>
+<form id="form">
+  <label>Image (PNG or JPEG)<input type="file" id="file" accept="image/png,image/jpeg" required></label>
+  <label>Mode<select id="mode">
+    <option value="lines">Lines: sketches and text</option>
+    <option value="outline">Outline: logos and bold shapes</option>
+    <option value="edges">Edges: photo outlines</option>
+    <option value="hatch">Hatch: photo shading</option>
+    <option value="portrait">Portrait: faces</option></select></label>
+  <div id="sliders"></div>
+  <label data-modes="lines outline"><input type="checkbox" id="auto" checked> Automatic threshold</label>
+  <label data-modes="lines outline hatch"><input type="checkbox" id="invert"> Invert (light drawing on dark)</label>
+  <button class="go" id="submit">Create G-code</button>
+  <p id="message" role="status"></p>
+</form>
+<div class="mat">
+  <svg viewBox="-2 -2 384 334" role="img" aria-label="Drawing area on the bed">
+    <rect width="380" height="330" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect id="area" fill="#fff" fill-opacity=".85"/>
+    <circle cx="0" cy="330" r="6" fill="#ffd23f"/></svg>
+  <p style="color:#fff;margin:8px 0 0">The white area is where your drawing will fit. The dot is the pen origin.</p>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id), all = "lines outline edges hatch portrait";
+// key, label, min, max, step, default, modes
+const S = [
+ ["width","Width (mm)",20,380,1,297,all], ["height","Height (mm)",20,330,1,280,all],
+ ["offset_x","Offset X (mm)",0,360,1,0,all], ["offset_y","Offset Y (mm)",0,310,1,0,all],
+ ["margin","Margin (mm)",0,50,1,10,all], ["resolution","Resolution (px per mm)",2,8,.5,4,all],
+ ["threshold","Threshold",0,255,1,128,"lines outline"],
+ ["canny_low","Edge low limit",1,254,1,50,"edges"], ["canny_high","Edge high limit",2,255,1,140,"edges"],
+ ["hatch_spacing","Hatch spacing (mm)",.5,5,.1,1.5,"hatch portrait"],
+ ["simplify","Simplify (mm)",0,1,.05,.2,"lines outline edges portrait"],
+ ["join","Join gaps up to (mm)",0,3,.1,.5,all], ["min_length","Shortest line kept (mm)",0,10,.5,1,all],
+ ["feed","Drawing speed (mm/s)",5,80,1,30,all]];
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem("plot")) || {}; } catch {}
+$("sliders").innerHTML = S.map(([k,l,a,b,s,d,m]) =>
+  `<label data-modes="${m}">${l}<output id="o_${k}"></output>
+   <input type="range" id="${k}" min="${a}" max="${b}" step="${s}" value="${saved[k] ?? d}"></label>`).join("");
+if (saved.mode) $("mode").value = saved.mode;
+$("auto").checked = saved.threshold == null;
+$("invert").checked = !!saved.invert;
+
+function update() {
+  const v = k => +$(k).value;
+  $("offset_x").value = Math.min(v("offset_x"), 380 - v("width"));
+  $("offset_y").value = Math.min(v("offset_y"), 330 - v("height"));
+  for (const [k] of S) $("o_"+k).textContent = $(k).value;
+  // every setting stays visible; ones this mode ignores are greyed out
+  document.querySelectorAll("[data-modes]").forEach(e => {
+    const off = !e.dataset.modes.split(" ").includes($("mode").value);
+    e.style.opacity = off ? .4 : 1;
+    e.querySelector("input").disabled = off;
+  });
+  if ($("auto").checked) $("threshold").disabled = true;
+  const m = v("margin"), a = $("area");
+  a.setAttribute("x", v("offset_x") + m);
+  a.setAttribute("y", 330 - v("offset_y") - v("height") + m);
+  a.setAttribute("width", Math.max(0, v("width") - 2*m));
+  a.setAttribute("height", Math.max(0, v("height") - 2*m));
+}
+$("form").oninput = $("form").onchange = update;
+update();
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const s = {mode: $("mode").value, invert: $("invert").checked};
+  for (const [k] of S) s[k] = +$(k).value;
+  if ($("auto").checked) s.threshold = null;
+  try { localStorage.setItem("plot", JSON.stringify(s)); } catch {}
+  const body = new FormData();
+  body.append("file", $("file").files[0]);
+  body.append("settings", JSON.stringify(s));
+  $("submit").disabled = true;
+  $("message").className = "";
+  const t0 = Date.now(), timer = setInterval(() => $("message").textContent =
+    `Creating G-code, ${Math.round((Date.now()-t0)/1000)} s. Keep this page open.`, 500);
+  try {
+    const r = await fetch("/generate", {method:"POST", body, headers:{"X-Plotter":"1"}});
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail);
+    location.href = "/preview/" + data.job;
+  } catch (err) {
+    $("message").className = "error";
+    $("message").textContent = err.message;
+  } finally { clearInterval(timer); $("submit").disabled = false; }
+};
+</script></body></html>

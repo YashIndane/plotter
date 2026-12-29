@@ -1,0 +1,21 @@
+:root{--mat:#1d4a45;--paper:#fff;--ink:#17233b;--blue:#2446c7;--red:#b3261e;--line:#c9d2d0}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f1;color:var(--ink);font:16px/1.5 Bahnschrift,"DIN Alternate","Roboto Condensed",system-ui,sans-serif}
+header{background:var(--mat);color:#fff;padding:12px 20px}
+h1{margin:0;font-size:1.4rem}
+main{max-width:1000px;margin:auto;padding:20px;display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+main>*{min-width:0}
+.mat{background:var(--mat) linear-gradient(#ffffff1c 1px,transparent 1px) 0 0/20px 20px;padding:14px;align-self:start}
+.mat img,.mat svg{display:block;width:100%;background:var(--paper)}
+.mat svg{background:none}
+label{display:block;margin:10px 0 0}
+label output{float:right;color:var(--blue)}
+input[type=range],select,input[type=file]{width:100%;accent-color:var(--blue)}
+button,.btn{font:inherit;padding:10px 16px;border:1px solid var(--blue);border-radius:3px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none;display:inline-block;margin:8px 6px 0 0}
+.go{background:var(--blue);color:#fff}
+.stop{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.4;cursor:default}
+pre{background:#fff;border:1px solid var(--line);padding:8px;white-space:pre-wrap;min-height:3em;font-size:.85rem}
+progress{width:100%}
+.error{color:var(--red);white-space:pre-wrap}
+[hidden]{display:none!important}
