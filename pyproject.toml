@@ -1,0 +1,21 @@
+[project]
+name = "plotter"
+version = "0.1.0"
+description = "Plotter dependencies"
+readme = "README.md"
+requires-python = ">=3.9"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+]
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "python-multipart",
+    "pillow",
+    "numpy",
+    "opencv-python-headless",
+    "scikit-image",
+    "pigpio",
+    "RPi.GPIO",
+]
