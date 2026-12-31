@@ -1,4 +1,4 @@
-FROM plotter-base:v2
+FROM yashindane/plotter-base:v1
 
 MAINTAINER Yash Indane <yashindane46@gmail.com>
 
