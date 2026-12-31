@@ -4,7 +4,7 @@
 $ sudo docker run -d --init --privileged -v /dev:/dev -p 8000:8000 --name plotter.$(date "+%Y.%m.%d-%H.%M.%S") yashindane/plotter:v1
 ```
 
-## Prerequisites
+## Prerequisites on RPi
 ```
 1. Add gpio=4=ip,pd at the EOF in /boot/firmware/config.txt
 
