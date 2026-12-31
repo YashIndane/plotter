@@ -13,7 +13,7 @@ $ python3 plot_gcodes.py <GCODE-FILE-PATH> --frame        [ trace boundary of pl
 $ python3 plot_gcodes.py <GCODE-FILE-PATH>                [ actual plot ]
 ```
 
-## Prerequisites
+## Prerequisites on RPi
 ```
 1. Add gpio=4=ip,pd at the EOF in /boot/firmware/config.txt
 
