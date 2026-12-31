@@ -1,7 +1,7 @@
 ## Usage -
 
 ```
-$ python3 -m uvicorn app:app --host 0.0.0.0 --port 8000
+$ sudo docker run -d --init --privileged -v /dev:/dev -p 8000:8000 --name plotter.$(date "+%Y.%m.%d-%H.%M.%S") yashindane/plotter:v1
 ```
 
 ## Prerequisites
